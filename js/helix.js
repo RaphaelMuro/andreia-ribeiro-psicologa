@@ -91,7 +91,8 @@
       canvas.toBlob((blob) => resolve(URL.createObjectURL(blob)), "image/jpeg", 0.88);
     });
 
-  const ribbon = THOUGHTS.slice().reverse();
+  const compact = matchMedia("(max-width: 719px)").matches;
+  const ribbon = (compact ? THOUGHTS.slice(0, 12) : THOUGHTS).slice().reverse();
   const total = ribbon.length;
   const slices = [];
   const L = { W: 0, H: 0, R: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, over: 0 };
@@ -190,7 +191,7 @@
         const c = k % 2 ? -Math.cos(a) : Math.cos(a);
         if (c < -0.05) return;
         const b = 0.66 + 0.34 * Math.max(0, c);
-        if (force || Math.abs(b - shade[k]) > 0.015) {
+        if (force || (!compact && Math.abs(b - shade[k]) > 0.015)) {
           shade[k] = b;
           el.style.filter = `brightness(${b.toFixed(3)})`;
         }

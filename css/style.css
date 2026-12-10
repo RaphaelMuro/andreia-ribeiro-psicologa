@@ -29,6 +29,8 @@
 }
 
 html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-h);
 }
@@ -576,6 +578,10 @@ p {
 
 .thoughts__card--accent span {
   color: #e4e8f5;
+}
+
+.thoughts__card--desktop {
+  display: block;
 }
 
 .thoughts__cta {
@@ -1424,5 +1430,94 @@ p {
 
   .faq summary {
     font-size: 21px;
+  }
+}
+
+@media (max-width: 719px) {
+  .thoughts {
+    height: 460svh;
+  }
+
+  .thoughts__head {
+    justify-content: flex-start;
+    padding-top: calc(var(--nav-h) + 12svh);
+  }
+
+  .thoughts__card--desktop {
+    display: none;
+  }
+
+  .thoughts__card--late {
+    order: 1;
+  }
+
+  .services__pane {
+    padding: 64px var(--gutter) 48px;
+  }
+
+  .services:not(.is-ready) .services__pane {
+    padding: 64px var(--gutter) 48px;
+  }
+
+  .services__head h2 {
+    font-size: 42px;
+  }
+
+  .services__head p {
+    font-size: 17px;
+  }
+
+  .services:not(.is-ready) .services__list {
+    gap: 12px;
+  }
+
+  .services:not(.is-ready) .service__body {
+    padding: 22px;
+    gap: 14px;
+  }
+
+  .service__icon {
+    width: 24px;
+    height: 24px;
+    padding: 10px;
+  }
+
+  .services:not(.is-ready) .service h3 {
+    font-size: 26px;
+  }
+
+  .services:not(.is-ready) .service p {
+    max-width: none;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .modes {
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .portrait {
+    max-width: 320px;
+    margin-top: 12px;
+  }
+
+  .portrait::before,
+  .portrait::after {
+    display: none;
+  }
+
+  .portrait__photo {
+    outline: 1px solid var(--champagne);
+    outline-offset: 8px;
+  }
+
+  .portrait__badge {
+    position: static;
+    width: fit-content;
+    margin: 24px auto 0;
+    text-align: center;
+    backdrop-filter: none;
   }
 }

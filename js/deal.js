@@ -1,4 +1,5 @@
-{
+(() => {
+  if (matchMedia("(max-width: 719px)").matches) return;
   const SEG = 24;
   const HALF = SEG / 2;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -250,4 +251,4 @@
   });
   pane.addEventListener("pointerleave", rest);
   section.classList.add("is-ready");
-}
+})();
