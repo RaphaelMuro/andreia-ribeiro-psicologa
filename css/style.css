@@ -1447,6 +1447,15 @@ p {
     display: none;
   }
 
+  .site-nav {
+    background: var(--ivory, #f7f2ea);
+    backdrop-filter: none;
+  }
+
+  .services__light {
+    display: none;
+  }
+
   .thoughts__card--late {
     order: 1;
   }

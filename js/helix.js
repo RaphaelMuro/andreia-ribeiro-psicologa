@@ -37,7 +37,10 @@
     { bg: "#c2a36b", ink: "#2e2925", line: "#fffdf9" },
     { bg: "#2e2925", ink: "#efe2cf", line: "#c2a36b" },
   ];
-  const SLICES = 4;
+  const compact = matchMedia("(max-width: 719px)").matches;
+  const SLICES = compact ? 2 : 4;
+  const CW = compact ? 420 : 720;
+  const CH = compact ? 280 : 480;
   const PER_TURN = 7;
 
   const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -76,9 +79,10 @@
   const paint = (text, index) =>
     new Promise((resolve) => {
       const canvas = document.createElement("canvas");
-      canvas.width = 720;
-      canvas.height = 480;
+      canvas.width = CW;
+      canvas.height = CH;
       const ctx = canvas.getContext("2d");
+      ctx.scale(CW / 720, CH / 480);
       const theme = THEMES[index % THEMES.length];
       ctx.fillStyle = theme.bg;
       ctx.fillRect(0, 0, 720, 480);
@@ -94,10 +98,9 @@
       const lead = 74;
       const top = 290 - ((lines.length - 1) * lead) / 2;
       lines.forEach((line, i) => ctx.fillText(line, 70, top + i * lead));
-      canvas.toBlob((blob) => resolve(URL.createObjectURL(blob)), "image/jpeg", 0.88);
+      canvas.toBlob((blob) => resolve(URL.createObjectURL(blob)), "image/jpeg", compact ? 0.8 : 0.88);
     });
 
-  const compact = matchMedia("(max-width: 719px)").matches;
   const ribbon = THOUGHTS.slice().reverse();
   const total = ribbon.length;
   const slices = [];
@@ -197,7 +200,8 @@
         const c = k % 2 ? -Math.cos(a) : Math.cos(a);
         if (c < -0.05) return;
         const b = 0.66 + 0.34 * Math.max(0, c);
-        if (force || (!compact && Math.abs(b - shade[k]) > 0.015)) {
+        if (compact) return;
+        if (force || Math.abs(b - shade[k]) > 0.015) {
           shade[k] = b;
           el.style.filter = `brightness(${b.toFixed(3)})`;
         }
@@ -227,7 +231,7 @@
       else if (col === cols - 1) dx = W;
       else dy = -H * 0.9;
       card.style.opacity = Math.min(1, landed * 3);
-      card.style.filter = k > 0.01 ? `blur(${(k * 7).toFixed(2)}px)` : "";
+      if (!compact) card.style.filter = k > 0.01 ? `blur(${(k * 7).toFixed(2)}px)` : "";
       card.style.transform =
         `translate(${px(dx * k)},${px(dy * k)}) perspective(${px(L.persp)}) ` +
         `rotateX(${(k * 16).toFixed(2)}deg) scale(${(1 + 0.4 * k).toFixed(3)})`;
@@ -249,8 +253,18 @@
       cur += (goal - cur) * (1 - Math.exp(-dt / 110));
       if (Math.abs(goal - cur) < 0.00005) cur = goal;
     }
-    draw();
-    frameId = visible ? requestAnimationFrame(tick) : 0;
+    const settled = cur === goal;
+    if (!settled || !idle) draw();
+    idle = settled;
+    frameId = visible && !settled ? requestAnimationFrame(tick) : 0;
+  };
+
+  let idle = false;
+  const wake = () => {
+    if (frameId || !visible) return;
+    idle = false;
+    last = performance.now();
+    frameId = requestAnimationFrame(tick);
   };
 
   const start = async () => {
@@ -270,19 +284,23 @@
       }
     });
     section.classList.add("is-ready");
-    const resizer = new ResizeObserver(layout);
+    let lastW = 0;
+    const resizer = new ResizeObserver(() => {
+      if (compact && lastW === stage.clientWidth) return;
+      lastW = stage.clientWidth;
+      layout();
+      wake();
+    });
     resizer.observe(stage);
     layout();
     cur = target();
     draw(true);
     const watcher = new IntersectionObserver((entries) => {
       visible = entries[entries.length - 1].isIntersecting;
-      if (visible && !frameId) {
-        last = performance.now();
-        frameId = requestAnimationFrame(tick);
-      }
+      wake();
     });
     watcher.observe(section);
+    addEventListener("scroll", wake, { passive: true });
   };
 
   start();
