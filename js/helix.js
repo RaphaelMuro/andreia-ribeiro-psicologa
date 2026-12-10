@@ -24,6 +24,12 @@
     "Parece que estou travada",
     "Tenho receio de pedir ajuda",
     "Quero me sentir bem comigo",
+    "Faço tudo no automático",
+    "Não consigo dizer não",
+    "Estou sempre esperando o pior",
+    "O desejo sumiu e eu não entendo",
+    "Comparo minha vida com a dos outros",
+    "Quero entender meus sentimentos",
   ];
   const THEMES = [
     { bg: "#3b4a80", ink: "#fffdf9", line: "#c2a36b" },
@@ -92,7 +98,7 @@
     });
 
   const compact = matchMedia("(max-width: 719px)").matches;
-  const ribbon = (compact ? THOUGHTS.slice(0, 12) : THOUGHTS).slice().reverse();
+  const ribbon = THOUGHTS.slice().reverse();
   const total = ribbon.length;
   const slices = [];
   const L = { W: 0, H: 0, R: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, over: 0 };

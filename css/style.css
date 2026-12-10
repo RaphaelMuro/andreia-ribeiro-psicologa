@@ -398,7 +398,7 @@ p {
 
 .thoughts {
   position: relative;
-  height: 700svh;
+  height: 800svh;
   background: var(--linen);
   color: var(--navy);
 }
@@ -1435,7 +1435,7 @@ p {
 
 @media (max-width: 719px) {
   .thoughts {
-    height: 460svh;
+    height: 760svh;
   }
 
   .thoughts__head {
