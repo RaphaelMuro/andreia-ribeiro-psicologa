@@ -1451,10 +1451,6 @@ p {
     order: 1;
   }
 
-  .services__pane {
-    padding: 64px var(--gutter) 48px;
-  }
-
   .services:not(.is-ready) .services__pane {
     padding: 64px var(--gutter) 48px;
   }

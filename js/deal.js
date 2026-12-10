@@ -1,5 +1,5 @@
 (() => {
-  if (matchMedia("(max-width: 719px)").matches) return;
+  const lite = matchMedia("(max-width: 719px)").matches;
   const SEG = 24;
   const HALF = SEG / 2;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -13,8 +13,8 @@
   const opts = {
     columns: Number(section.dataset.columns || 2),
     aspect: Number(section.dataset.aspect || 0.62),
-    length: Number(section.dataset.length || 3.2),
-    curl: Number(section.dataset.curl || 60),
+    length: lite ? 2.6 : Number(section.dataset.length || 3.2),
+    curl: lite ? 0 : Number(section.dataset.curl || 60),
     headroom: 0.2,
     footroom: 0.1,
   };
@@ -29,8 +29,12 @@
     plain.append(source.cloneNode(true));
     const lit = document.createElement("div");
     lit.className = "deal-layer deal-lit";
-    lit.style.maskImage = maskFill;
-    lit.style.webkitMaskImage = maskFill;
+    if (lite) {
+      lit.style.opacity = "var(--fill)";
+    } else {
+      lit.style.maskImage = maskFill;
+      lit.style.webkitMaskImage = maskFill;
+    }
     lit.append(source.cloneNode(true));
     const shade = document.createElement("span");
     shade.className = "deal-layer deal-shade";
@@ -38,7 +42,8 @@
     edgeRight.className = "deal-layer deal-edge-r";
     const edgeLeft = document.createElement("span");
     edgeLeft.className = "deal-layer deal-edge-l";
-    wrap.append(plain, lit, shade, edgeRight, edgeLeft);
+    if (lite) wrap.append(plain, lit, shade);
+    else wrap.append(plain, lit, shade, edgeRight, edgeLeft);
     return wrap;
   };
 
@@ -83,7 +88,7 @@
     const strips = document.createElement("div");
     strips.className = "deal-3d";
     strips.style.cssText = "position:absolute;inset:0";
-    strips.append(buildStrip(source, 1, 0), buildStrip(source, -1, 0));
+    if (!lite) strips.append(buildStrip(source, 1, 0), buildStrip(source, -1, 0));
     const flat = document.createElement("div");
     flat.style.cssText = "position:absolute;inset:0;overflow:hidden;border-radius:var(--radius);visibility:hidden";
     flat.append(buildFace(source));
@@ -108,7 +113,10 @@
   let running = false;
   let visible = true;
 
+  let lastW = 0;
   const layout = () => {
+    if (lite && paneW && pane.clientWidth === lastW) return;
+    lastW = pane.clientWidth;
     paneW = pane.clientWidth;
     paneH = pane.clientHeight;
     const phone = paneW < 640;
@@ -173,18 +181,18 @@
       const viaY = gy + paneH * 0.3;
       const x = u * u * fromX + 2 * u * e * viaX + e * e * gx;
       const y = u * u * fromY + 2 * u * e * viaY + e * e * gy;
-      const z = Math.sin(Math.PI * t) * 140;
+      const z = lite ? 0 : Math.sin(Math.PI * t) * 140;
       const v = (1 - t) ** 1.5;
-      const rx = 28 * v;
-      const ry = -s * 62 * v ** 1.3;
-      const rz = -s * 58 * v ** 1.2;
+      const rx = (lite ? 18 : 28) * v;
+      const ry = -s * (lite ? 40 : 62) * v ** 1.3;
+      const rz = -s * (lite ? 24 : 58) * v ** 1.2;
       card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
       card.style.visibility = t <= 0 ? "hidden" : "visible";
 
       const bend = reduced ? 0 : opts.curl * (1 - t) ** 1.2;
       const inner = bend / HALF;
       const outer = (bend * 0.08) / HALF;
-      const flat = bend < 0.25;
+      const flat = lite || bend < 0.25;
       card.children[0].style.visibility = flat ? "hidden" : "";
       card.children[1].style.visibility = flat ? "" : "hidden";
       card.style.setProperty("--r", (s < 0 ? inner : outer).toFixed(3));
@@ -199,6 +207,12 @@
       landed += smooth(clamp((t - 0.6) / 0.4)) / total;
     });
     pane.style.setProperty("--form", landed.toFixed(3));
+
+    if (lite) {
+      if (visible && Math.abs(target - progress) > 1e-4) frameId = requestAnimationFrame(frame);
+      else running = false;
+      return;
+    }
 
     const k = 1 - Math.exp(-dt * 6);
     glow.x += (glow.tx - glow.x) * k;
@@ -243,7 +257,7 @@
     wake();
   };
   rest();
-  pane.addEventListener("pointermove", (event) => {
+  if (!lite) pane.addEventListener("pointermove", (event) => {
     const bounds = pane.getBoundingClientRect();
     glow.tx = event.clientX - bounds.left - bounds.width / 2;
     glow.ty = event.clientY - bounds.top - bounds.height / 2;
