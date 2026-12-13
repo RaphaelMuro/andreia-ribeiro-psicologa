@@ -1357,6 +1357,28 @@ p {
   .thoughts__hint {
     display: none;
   }
+
+  .thoughts:not(.is-ready) .thoughts__stage {
+    padding: 72px 0 56px;
+  }
+
+  .thoughts:not(.is-ready) .thoughts__head,
+  .thoughts:not(.is-ready) .thoughts__foot,
+  .thoughts:not(.is-ready) .thoughts__grid {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .thoughts:not(.is-ready) .thoughts__view {
+    display: none;
+  }
+
+  .thoughts:not(.is-ready) .thoughts__foot {
+    padding-top: 20px;
+    padding-bottom: 40px;
+    text-align: center;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1434,16 +1456,15 @@ p {
 }
 
 @media (max-width: 719px) {
-  .thoughts {
-    height: 760svh;
-  }
-
-  .thoughts__head {
-    justify-content: flex-start;
-    padding-top: calc(var(--nav-h) + 12svh);
-  }
-
   .thoughts__card--desktop {
+    display: none;
+  }
+
+  .portrait__photo img {
+    animation: none;
+  }
+
+  .thoughts__hint {
     display: none;
   }
 
@@ -1501,23 +1522,6 @@ p {
     padding-top: 28px;
   }
 
-  .service.is-waiting {
-    opacity: 0;
-    transform: translateX(-110%) perspective(900px) rotateX(16deg) scale(1.25);
-    transition:
-      opacity 0.5s ease-out,
-      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .service.is-waiting:nth-child(even) {
-    transform: translateX(110%) perspective(900px) rotateX(16deg) scale(1.25);
-  }
-
-  .service.is-waiting.is-in {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @media (max-width: 600px) {
   .portrait {

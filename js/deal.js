@@ -1,30 +1,5 @@
 (() => {
-  if (matchMedia("(max-width: 719px)").matches) {
-    const list = document.querySelector("[data-deal] .services__list");
-    if (!list || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let waiting = [...list.children];
-    waiting.forEach((item) => item.classList.add("is-waiting"));
-    let queued = false;
-    const check = () => {
-      queued = false;
-      const top = list.getBoundingClientRect().top;
-      const line = innerHeight * 0.88;
-      waiting = waiting.filter((item) => {
-        if (top + item.offsetTop > line) return true;
-        item.classList.add("is-in");
-        return false;
-      });
-      if (!waiting.length) removeEventListener("scroll", onScroll);
-    };
-    const onScroll = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(check);
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    check();
-    return;
-  }
+  if (matchMedia("(max-width: 719px)").matches) return;
   const lite = false;
   const SEG = 24;
   const HALF = SEG / 2;

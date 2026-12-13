@@ -303,5 +303,5 @@
     addEventListener("scroll", wake, { passive: true });
   };
 
-  start();
+  if (!compact) start();
 }
