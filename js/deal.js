@@ -1,5 +1,24 @@
 (() => {
-  const lite = matchMedia("(max-width: 719px)").matches;
+  if (matchMedia("(max-width: 719px)").matches) {
+    const items = document.querySelectorAll("[data-deal] .service");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const seen = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          seen.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    items.forEach((item) => {
+      item.classList.add("is-waiting");
+      seen.observe(item);
+    });
+    return;
+  }
+  const lite = false;
   const SEG = 24;
   const HALF = SEG / 2;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

@@ -1500,6 +1500,17 @@ p {
   .modes {
     padding-top: 28px;
   }
+
+  .service.is-waiting {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .service.is-waiting.is-in {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (max-width: 600px) {
