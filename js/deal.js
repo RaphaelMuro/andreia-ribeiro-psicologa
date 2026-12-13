@@ -1,21 +1,28 @@
 (() => {
   if (matchMedia("(max-width: 719px)").matches) {
-    const items = document.querySelectorAll("[data-deal] .service");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-    const seen = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-in");
-          seen.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -12% 0px" },
-    );
-    items.forEach((item) => {
-      item.classList.add("is-waiting");
-      seen.observe(item);
-    });
+    const list = document.querySelector("[data-deal] .services__list");
+    if (!list || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let waiting = [...list.children];
+    waiting.forEach((item) => item.classList.add("is-waiting"));
+    let queued = false;
+    const check = () => {
+      queued = false;
+      const top = list.getBoundingClientRect().top;
+      const line = innerHeight * 0.88;
+      waiting = waiting.filter((item) => {
+        if (top + item.offsetTop > line) return true;
+        item.classList.add("is-in");
+        return false;
+      });
+      if (!waiting.length) removeEventListener("scroll", onScroll);
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(check);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    check();
     return;
   }
   const lite = false;
